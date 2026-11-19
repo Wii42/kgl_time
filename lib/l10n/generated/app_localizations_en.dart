@@ -38,6 +38,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutAppLicense => 'app license';
 
   @override
+  String get aboutViewLicenses => 'View licenses';
+
+  @override
+  String get aboutClose => 'Close';
+
+  @override
   String get aboutProjectLinksPrefix => 'The ';
 
   @override

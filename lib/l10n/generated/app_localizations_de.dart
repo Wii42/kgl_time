@@ -38,6 +38,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aboutAppLicense => 'App-Lizenz';
 
   @override
+  String get aboutViewLicenses => 'Lizenzen anzeigen';
+
+  @override
+  String get aboutClose => 'Schließen';
+
+  @override
   String get aboutProjectLinksPrefix => 'Der ';
 
   @override
@@ -443,6 +449,9 @@ class AppLocalizationsDeAt extends AppLocalizationsDe {
 /// The translations for German, as used in Switzerland (`de_CH`).
 class AppLocalizationsDeCh extends AppLocalizationsDe {
   AppLocalizationsDeCh() : super('de_CH');
+
+  @override
+  String get aboutClose => 'Schliessen';
 
   @override
   String get inputTooLargeOrNanException =>

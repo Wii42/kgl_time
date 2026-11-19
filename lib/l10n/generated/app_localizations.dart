@@ -152,6 +152,18 @@ abstract class AppLocalizations {
   /// **'app license'**
   String get aboutAppLicense;
 
+  /// No description provided for @aboutViewLicenses.
+  ///
+  /// In en, this message translates to:
+  /// **'View licenses'**
+  String get aboutViewLicenses;
+
+  /// No description provided for @aboutClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get aboutClose;
+
   /// Sentence parts around the source code and app license links. Preserve spaces. Order: prefix, source code link, separator, license link, suffix.
   ///
   /// In en, this message translates to:

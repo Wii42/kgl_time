@@ -10,7 +10,7 @@
 ### Changed
 
 - Use consistent English and German wording in the app and CSV exports, with regional spelling for
-  Switzerland and Austria.
+  Switzerland and Austria and consistent button capitalization in the About dialog.
 
 ### Fixed
 

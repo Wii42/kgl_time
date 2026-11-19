@@ -57,7 +57,7 @@ class AboutKglTimeDialog extends StatelessWidget {
     final String version = applicationVersion ?? "";
     final Widget? icon = applicationIcon;
     final ThemeData themeData = Theme.of(context);
-    final MaterialLocalizations localizations = MaterialLocalizations.of(context);
+    final AppLocalizations? loc = AppLocalizations.of(context);
     return AlertDialog(
       content: Padding(
         padding: const EdgeInsets.all(8.0),
@@ -92,7 +92,7 @@ class AboutKglTimeDialog extends StatelessWidget {
       ),
       actions: <Widget>[
         TextButton(
-          child: Text(localizations.viewLicensesButtonLabel),
+          child: Text(loc?.aboutViewLicenses ?? "<licenses>"),
           onPressed: () {
             showLicensePage(
               context: context,
@@ -104,7 +104,7 @@ class AboutKglTimeDialog extends StatelessWidget {
           },
         ),
         TextButton(
-          child: Text(localizations.closeButtonLabel),
+          child: Text(loc?.aboutClose ?? "<close>"),
           onPressed: () {
             Navigator.pop(context);
           },

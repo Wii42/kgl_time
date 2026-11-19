@@ -9,6 +9,8 @@
   "aboutCopyrightAndLicense": "Copyright © 2024–2026 Lukas Künzi.\nLicensed under GNU GPL version 3 or later.",
   "aboutSourceCode": "source code",
   "aboutAppLicense": "app license",
+  "aboutViewLicenses": "View licenses",
+  "aboutClose": "Close",
   "aboutProjectLinksPrefix": "The ",
   "@aboutProjectLinksPrefix": {
     "description": "Sentence parts around the source code and app license links. Preserve spaces. Order: prefix, source code link, separator, license link, suffix."

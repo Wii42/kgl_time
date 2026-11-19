@@ -9,6 +9,8 @@
   "aboutCopyrightAndLicense": "Copyright © 2024–2026 Lukas Künzi.\nLizenziert unter der GNU GPL, Version 3 oder neuer.",
   "aboutSourceCode": "Quellcode",
   "aboutAppLicense": "App-Lizenz",
+  "aboutViewLicenses": "Lizenzen anzeigen",
+  "aboutClose": "Schließen",
   "aboutProjectLinksPrefix": "Der ",
   "aboutProjectLinksSeparator": " und die ",
   "aboutProjectLinksSuffix": " sind auf GitHub verfügbar.",

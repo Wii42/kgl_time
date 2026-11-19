@@ -1,5 +1,6 @@
 {
   "@@locale": "de_CH",
+  "aboutClose": "Schliessen",
   "stop": "Stop",
   "inputTooLargeOrNanException": "Der eingegebene Wert ist zu gross oder keine ganze Zahl.",
   "inputTooLargeException": "Der eingegebene Wert ist zu gross.",
