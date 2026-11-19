@@ -7,7 +7,7 @@ import 'package:kgl_time/pages/kgl_page.dart';
 import 'package:kgl_time/utils/helpers.dart';
 import 'package:kgl_time/widgets/about_kgl_time.dart';
 import 'package:kgl_time/widgets/layout/always_filling_scroll_view.dart';
-import 'package:kgl_time/widgets/settings_setction.dart';
+import 'package:kgl_time/widgets/settings_section.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
