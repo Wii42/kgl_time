@@ -6,11 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:isar_community/isar.dart';
 import 'package:kgl_time/data_model/key_value.dart';
 import 'package:kgl_time/data_model/key_values.dart';
+import 'package:kgl_time/data_model/work_categories.dart';
 import 'package:kgl_time/data_model/work_category.dart';
 import 'package:kgl_time/data_model/work_entry.dart';
 import 'package:kgl_time/export_import/work_data.dart';
 import 'package:kgl_time/persistent_storage/isar_persistent_storage.dart';
 import 'package:kgl_time/persistent_storage/persistent_storage_interface.dart';
+import 'package:kgl_time/persistent_storage/persistent_storage_service.dart';
 
 import '../support/backup_fixture.dart';
 import '../support/memory_storage.dart';
@@ -168,6 +170,103 @@ void main() {
       });
     });
   }
+  group('category ordering with Isar', () {
+    late IsarPersistentStorage storage;
+    late Directory directory;
+    late _ObservedCategoryTable table;
+    late WorkCategories categories;
+
+    setUpAll(_initializeIsarCore);
+
+    setUp(() async {
+      directory = await Directory.systemTemp.createTemp('kgl_category_order_test_');
+      storage = await _openIsarStorage(
+        directory,
+        categoryTableFactory: (Isar isar) => table = _ObservedCategoryTable(isar),
+      );
+      PersistentStorageService.setImplementation(storage);
+      await table.saveEntries(<WorkCategory>[
+        WorkCategory('Planning', icon: CategoryIcon.work, listIndex: 0)..id = 10,
+        WorkCategory('Meetings', icon: CategoryIcon.phone, listIndex: 1)..id = 20,
+        WorkCategory('Administration', listIndex: 2)..id = 30,
+      ]);
+      categories = WorkCategories(await table.loadEntries());
+    });
+
+    tearDown(() async {
+      categories.dispose();
+      await storage.close();
+      await directory.delete(recursive: true);
+    });
+
+    for (final bool insert in <bool>[false, true]) {
+      test(
+        '${insert ? 'indexed insertion' : 'reordering'} preserves categories after reopening',
+        () async {
+          final WorkCategory added = WorkCategory('New category', icon: CategoryIcon.home);
+          if (insert) {
+            categories.add(added, index: 1);
+          } else {
+            categories.reorder(0, 2);
+          }
+          await table.lastSave;
+          if (insert) expect(added.id, greaterThan(30));
+          expect(
+            categories.entries.map((WorkCategory category) => category.id),
+            insert ? <int>[10, added.id, 20, 30] : <int>[20, 30, 10],
+          );
+          expect(
+            categories.entries.map((WorkCategory category) => category.listIndex),
+            insert ? <int>[0, 1, 2, 3] : <int>[0, 1, 2],
+          );
+          final List<Map<String, dynamic>> expected = categories.entries
+              .map((WorkCategory category) => category.toJson())
+              .toList();
+
+          await storage.close();
+          storage = await _openIsarStorage(directory);
+          final WorkCategories reloaded = WorkCategories(
+            await storage.workCategories.loadEntries(),
+          );
+          addTearDown(reloaded.dispose);
+          expect(
+            reloaded.entries.map((WorkCategory category) => category.toJson()),
+            expected,
+          );
+        },
+      );
+    }
+
+    test(
+      'failed indexed insertion retains the previously stored categories after reopening',
+      () async {
+        final List<Map<String, dynamic>> previous = categories.entries
+            .map((WorkCategory category) => category.toJson())
+            .toList();
+
+        categories.add(_FailingCategory(), index: 1);
+        await expectLater(table.lastSave, throwsStateError);
+
+        await storage.close();
+        storage = await _openIsarStorage(directory);
+        final WorkCategories reloaded = WorkCategories(await storage.workCategories.loadEntries());
+        addTearDown(reloaded.dispose);
+        expect(
+          reloaded.entries.map((WorkCategory category) => category.toJson()),
+          previous,
+        );
+      },
+    );
+  });
+}
+
+class _ObservedCategoryTable extends IsarTable<WorkCategory> {
+  _ObservedCategoryTable(Isar isar) : super(isar, isar.workCategories);
+
+  late Future<void> lastSave;
+
+  @override
+  Future<void> saveEntries(List<WorkCategory> entries) => lastSave = super.saveEntries(entries);
 }
 
 Map<String, dynamic> _entryData(WorkEntry entry) {
@@ -210,7 +309,10 @@ Future<void> _initializeIsarCore() async {
   );
 }
 
-Future<IsarPersistentStorage> _openIsarStorage(Directory directory) async {
+Future<IsarPersistentStorage> _openIsarStorage(
+  Directory directory, {
+  IsarTable<WorkCategory> Function(Isar isar)? categoryTableFactory,
+}) async {
   final Isar isar = await Isar.open(
     <CollectionSchema<dynamic>>[WorkEntrySchema, WorkCategorySchema, KeyValueSchema],
     directory: directory.path,
@@ -221,7 +323,8 @@ Future<IsarPersistentStorage> _openIsarStorage(Directory directory) async {
   return IsarPersistentStorage()
     ..isar = isar
     ..workEntries = IsarTable<WorkEntry>(isar, isar.workEntries)
-    ..workCategories = IsarTable<WorkCategory>(isar, isar.workCategories)
+    ..workCategories =
+        categoryTableFactory?.call(isar) ?? IsarTable<WorkCategory>(isar, isar.workCategories)
     ..keyValueStorage = IsarKeyValue(isar);
 }
 

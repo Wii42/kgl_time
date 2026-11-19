@@ -16,6 +16,7 @@
 
 - Show correct singular and plural forms for entry and category counts in backup previews.
 - Fix inconsistent comparisons between saved categories and embedded category snapshots.
+- Keep existing categories stored while reordering or inserting categories.
 
 <a name="v0.4.1"></a>
 

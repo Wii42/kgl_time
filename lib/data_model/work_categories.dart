@@ -19,7 +19,6 @@ class WorkCategories extends ChangeNotifier {
     if (index != null) {
       _entries.insert(index, entry);
       _recalculateListIndices();
-      storedEntries.deleteAllEntries();
       storedEntries.saveEntries(_entries);
     } else {
       entry.listIndex = _entries.length;
@@ -46,7 +45,6 @@ class WorkCategories extends ChangeNotifier {
   void reorder(int oldIndex, int newIndex) {
     _reorderEntries(oldIndex, newIndex);
     _recalculateListIndices();
-    storedEntries.deleteAllEntries();
     storedEntries.saveEntries(_entries);
     notifyListeners();
   }

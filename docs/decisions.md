@@ -27,6 +27,10 @@ identity and relationship design rather than treating backup import as a merge o
 Sources: [backup model](../lib/export_import/work_data.dart),
 [category model](../lib/data_model/work_category.dart).
 
+Category reordering and indexed insertion upsert categories with their updated `listIndex` values
+in one storage transaction. Keep existing IDs and do not clear the category collection first;
+these operations do not remove categories.
+
 ## Atomic replacement and temporary undo
 
 Backup import replaces entries and categories together through `replaceWorkData`. Publish the new
