@@ -24,29 +24,41 @@ class _AppViewState extends State<AppView> {
     final List<NavBarAppRoute> navBarItems = NavBarAppRoute.navBarItems;
     AppLocalizations? loc = AppLocalizations.of(context);
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final bool compact = constraints.maxHeight < AppLayoutConstants.fullNavigationBarMinHeight;
-        final bool showLabels = !compact || constraints.maxWidth > navBarItems.length * 160;
-        return Scaffold(
-          body: swipeGestureDetector(child: widget.navigationShell),
-          bottomNavigationBar: NavigationBar(
-            selectedIndex: widget.navigationShell.currentIndex,
-            onDestinationSelected: (newIndex) {
-              // go to the initial Location of the branch, if active destination is clicked again.
-              final bool goToInitialLocation = newIndex == widget.navigationShell.currentIndex;
-              widget.navigationShell.goBranch(newIndex, initialLocation: goToInitialLocation);
-            },
-            destinations: [
-              for (NavBarAppRoute item in NavBarAppRoute.navBarItems)
-                NavigationDestination(icon: Icon(item.icon), label: item.title(loc)),
-            ],
-            height: compact ? 48 : null,
-            labelBehavior: showLabels ? NavigationLabelBehavior.all : NavigationLabelBehavior.none,
-            layoutDirection: compact ? Axis.horizontal : Axis.vertical,
-          ),
-        );
+    final StatefulNavigationShell shell = widget.navigationShell;
+    return PopScope<Object?>(
+      canPop: shell.currentIndex == 0,
+      onPopInvokedWithResult: (bool didPop, Object? result) {
+        if (!didPop && shell.currentIndex != 0) {
+          shell.goBranch(0);
+        }
       },
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final bool compact =
+              constraints.maxHeight < AppLayoutConstants.fullNavigationBarMinHeight;
+          final bool showLabels = !compact || constraints.maxWidth > navBarItems.length * 160;
+          return Scaffold(
+            body: swipeGestureDetector(child: widget.navigationShell),
+            bottomNavigationBar: NavigationBar(
+              selectedIndex: widget.navigationShell.currentIndex,
+              onDestinationSelected: (newIndex) {
+                // go to the initial Location of the branch, if active destination is clicked again.
+                final bool goToInitialLocation = newIndex == widget.navigationShell.currentIndex;
+                widget.navigationShell.goBranch(newIndex, initialLocation: goToInitialLocation);
+              },
+              destinations: [
+                for (NavBarAppRoute item in NavBarAppRoute.navBarItems)
+                  NavigationDestination(icon: Icon(item.icon), label: item.title(loc)),
+              ],
+              height: compact ? 48 : null,
+              labelBehavior: showLabels
+                  ? NavigationLabelBehavior.all
+                  : NavigationLabelBehavior.none,
+              layoutDirection: compact ? Axis.horizontal : Axis.vertical,
+            ),
+          );
+        },
+      ),
     );
   }
 

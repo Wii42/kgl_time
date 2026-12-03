@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -39,6 +42,183 @@ Future<GoRouter> pumpApp(WidgetTester tester) async {
 
 void main() {
   setUpAll(() => initializeDateFormatting('en'));
+
+  group('Android system Back', () {
+    bool? frameworkHandlesBack;
+    int exitRequests = 0;
+    late AppLifecycleState? originalLifecycleState;
+
+    void testAndroidBack(String description, WidgetTesterCallback callback) {
+      testWidgets(
+        description,
+        callback,
+        variant: const TargetPlatformVariant(<TargetPlatform>{TargetPlatform.android}),
+      );
+    }
+
+    setUp(() {
+      frameworkHandlesBack = null;
+      exitRequests = 0;
+      originalLifecycleState = TestWidgetsFlutterBinding.instance.lifecycleState;
+      TestWidgetsFlutterBinding.instance.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (MethodCall call) async {
+          if (call.method == 'SystemNavigator.setFrameworkHandlesBack') {
+            frameworkHandlesBack = call.arguments as bool;
+          } else if (call.method == 'SystemNavigator.pop') {
+            exitRequests++;
+          }
+          return null;
+        },
+      );
+    });
+
+    tearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      );
+      final AppLifecycleState? lifecycleState = originalLifecycleState;
+      if (lifecycleState != null) {
+        TestWidgetsFlutterBinding.instance.handleAppLifecycleStateChanged(lifecycleState);
+      }
+    });
+
+    for (final NavBarAppRoute tab in <NavBarAppRoute>[
+      NavBarAppRoute.allEntries,
+      NavBarAppRoute.categories,
+    ]) {
+      testAndroidBack('Back on ${tab.name} returns directly to Home, then allows exit', (
+        WidgetTester tester,
+      ) async {
+        final GoRouter router = await pumpApp(tester);
+        // Visit another tab first: Back should select Home, not follow tab history.
+        router.go(
+          tab == NavBarAppRoute.categories
+              ? NavBarAppRoute.allEntries.path
+              : NavBarAppRoute.categories.path,
+        );
+        await tester.pumpAndSettle();
+        router.go(tab.path);
+        await tester.pumpAndSettle();
+        expect(frameworkHandlesBack, isTrue);
+
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(router.routeInformationProvider.value.uri.path, NavBarAppRoute.home.path);
+        expect(exitRequests, 0);
+        expect(frameworkHandlesBack, isFalse);
+
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(exitRequests, 1);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testAndroidBack('Back on the initial Home tab keeps normal Android exit handling', (
+      WidgetTester tester,
+    ) async {
+      final GoRouter router = await pumpApp(tester);
+      expect(frameworkHandlesBack, isFalse);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(router.routeInformationProvider.value.uri.path, NavBarAppRoute.home.path);
+      expect(exitRequests, 1);
+      expect(tester.takeException(), isNull);
+    });
+
+    for (final String overlay in <String>['dialog', 'bottom sheet', 'pushed page']) {
+      testAndroidBack('Back closes $overlay first and still returns to Home afterward', (
+        WidgetTester tester,
+      ) async {
+        final GoRouter router = await pumpApp(tester);
+        router.go(NavBarAppRoute.categories.path);
+        await tester.pumpAndSettle();
+        expect(frameworkHandlesBack, isTrue);
+        final BuildContext context = router.routerDelegate.navigatorKey.currentContext!;
+        switch (overlay) {
+          case 'dialog':
+            unawaited(
+              showDialog<void>(
+                context: context,
+                builder: (BuildContext dialogContext) => const AlertDialog(
+                  scrollable: true,
+                  content: Text('Test dialog'),
+                ),
+              ),
+            );
+          case 'bottom sheet':
+            unawaited(
+              showModalBottomSheet<void>(
+                context: context,
+                useRootNavigator: true,
+                builder: (BuildContext sheetContext) => const SizedBox(
+                  height: 100,
+                  child: Text('Test bottom sheet'),
+                ),
+              ),
+            );
+          case 'pushed page':
+            unawaited(router.push<void>(AppRoute.exportImport.path));
+        }
+        await tester.pumpAndSettle();
+        expect(frameworkHandlesBack, isTrue);
+
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(find.text('Test dialog'), findsNothing);
+        expect(find.text('Test bottom sheet'), findsNothing);
+        expect(router.routeInformationProvider.value.uri.path, NavBarAppRoute.categories.path);
+        expect(exitRequests, 0);
+        // Check the platform signal as well as navigation: Android predictive Back
+        // can bypass handlePopRoute if the root navigator reports false here.
+        expect(frameworkHandlesBack, isTrue);
+
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(router.routeInformationProvider.value.uri.path, NavBarAppRoute.home.path);
+        expect(frameworkHandlesBack, isFalse);
+        expect(exitRequests, 0);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testAndroidBack('returning Home with Back preserves the other tab’s scroll position', (
+      WidgetTester tester,
+    ) async {
+      final GoRouter router = await pumpApp(tester);
+      router.go(NavBarAppRoute.allEntries.path);
+      await tester.pumpAndSettle();
+      final Finder list = find.byType(AnimatedWidthConstrainedListView);
+      final ScrollPosition position = tester
+          .state<ScrollableState>(
+            find.descendant(of: list, matching: find.byType(Scrollable)),
+          )
+          .position;
+      await tester.drag(list, const Offset(0, -400));
+      await tester.pumpAndSettle();
+      final double offset = position.pixels;
+      expect(offset, greaterThan(0));
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(router.routeInformationProvider.value.uri.path, NavBarAppRoute.home.path);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(navigation.NavigationBar),
+          matching: find.text('All entries'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(router.routeInformationProvider.value.uri.path, NavBarAppRoute.allEntries.path);
+      expect(position.pixels, closeTo(offset, 0.01));
+      expect(frameworkHandlesBack, isTrue);
+      expect(exitRequests, 0);
+      expect(tester.takeException(), isNull);
+    });
+  });
 
   for (final bool useSwipe in <bool>[false, true]) {
     testWidgets('returning to a tab reveals its app bar (swipe: $useSwipe)', (
