@@ -72,6 +72,8 @@
   "editCategory": "Kategorie bearbeiten",
   "editCategories": "Kategorien bearbeiten",
   "emptyCategoryNameError": "Bitte gib einen Namen ein.",
+  "categorySaveFailedTitle": "Kategorieänderungen konnten nicht gespeichert werden",
+  "categorySaveFailedMessage": "Einige Änderungen wurden möglicherweise nicht gespeichert. Starte die App neu, um deine gespeicherten Daten erneut zu laden. Bitte melde diesen Fehler über Kontakt in den Einstellungen an den Entwickler.",
   "category": "Kategorie",
   "add": "Hinzufügen",
   "contact": "Kontakt",

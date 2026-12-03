@@ -12,18 +12,20 @@ import 'package:provider/provider.dart';
 import 'support/memory_storage.dart';
 
 void main() {
-  late MemoryStorage storage;
+  late _FailingCategoryStorage storage;
   late WorkCategories categories;
 
   setUp(() async {
-    storage = MemoryStorage();
+    storage = _FailingCategoryStorage();
     PersistentStorageService.setImplementation(storage);
-    final entries = List.generate(
+    final List<WorkCategory> entries = List<WorkCategory>.generate(
       4,
       (i) => WorkCategory('Category ${i + 1}', listIndex: i)..id = i + 1,
     );
     await storage.workCategories.saveEntries(entries);
-    categories = WorkCategories(entries);
+    categories = WorkCategories(
+      entries.map((WorkCategory category) => WorkCategory.fromJson(category.toJson())).toList(),
+    );
   });
 
   tearDown(() async {
@@ -31,7 +33,11 @@ void main() {
     await storage.close();
   });
 
-  Future<void> launch(WidgetTester tester, {WorkEntries? workEntries}) async {
+  Future<void> launch(
+    WidgetTester tester, {
+    WorkEntries? workEntries,
+    Locale locale = const Locale('en'),
+  }) async {
     await tester.pumpWidget(
       MultiProvider(
         providers: [
@@ -40,8 +46,11 @@ void main() {
         ],
         child: MaterialApp(
           theme: ThemeData(platform: TargetPlatform.linux),
-          locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          locale: locale,
+          localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+            ...GlobalMaterialLocalizations.delegates,
+            AppLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: const Scaffold(body: EditCategoriesWidget()),
         ),
@@ -124,6 +133,80 @@ void main() {
     await expectOrder(tester, [1, 3, 2, 4]);
   });
 
+  for (final String operation in <String>['add', 'rename', 'delete', 'reorder']) {
+    testWidgets('failed $operation warns to restart and report without rolling back', (
+      WidgetTester tester,
+    ) async {
+      final WorkEntries workEntries = WorkEntries(<WorkEntry>[]);
+      addTearDown(workEntries.dispose);
+      await launch(tester, workEntries: workEntries);
+      final AppLocalizations loc = AppLocalizations.of(
+        tester.element(find.byType(EditCategoriesWidget)),
+      )!;
+      final List<Map<String, dynamic>> saved = (await storage.workCategories.loadEntries())
+          .map((WorkCategory category) => category.toJson())
+          .toList();
+      storage.workCategories.failWrites = true;
+
+      if (operation == 'reorder') {
+        await drag(tester, 1, 4);
+        expect(categories.entries.map((WorkCategory category) => category.id), <int>[2, 3, 4, 1]);
+      } else if (operation == 'delete') {
+        await tester.tap(find.widgetWithIcon(IconButton, Icons.delete_outline_outlined).first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(TextButton, loc.delete));
+        await tester.pumpAndSettle();
+        expect(categories.entries, hasLength(3));
+      } else {
+        await tester.tap(
+          operation == 'add'
+              ? find.widgetWithText(ElevatedButton, loc.addNewCategory)
+              : find.widgetWithIcon(IconButton, Icons.edit_outlined).first,
+        );
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextFormField), 'Unsaved category');
+        await tester.tap(
+          find.widgetWithText(ElevatedButton, operation == 'add' ? loc.add : loc.save),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          categories.entries.map((WorkCategory category) => category.displayName),
+          contains('Unsaved category'),
+        );
+        expect(find.byType(TextFormField), findsNothing);
+      }
+
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.text(loc.categorySaveFailedTitle), findsOneWidget);
+      expect(find.text(loc.categorySaveFailedMessage), findsOneWidget);
+      expect(loc.categorySaveFailedMessage, contains('Please report this error to the developer'));
+      expect(loc.categorySaveFailedMessage, contains('even if restarting appears to fix it'));
+      expect(
+        (await storage.workCategories.loadEntries()).map(
+          (WorkCategory category) => category.toJson(),
+        ),
+        saved,
+      );
+      await tester.tap(find.widgetWithText(TextButton, 'OK'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('save failure warning is localized in German', (WidgetTester tester) async {
+    await launch(tester, locale: const Locale('de'));
+    final AppLocalizations loc = AppLocalizations.of(
+      tester.element(find.byType(EditCategoriesWidget)),
+    )!;
+    storage.workCategories.failWrites = true;
+    await drag(tester, 1, 4);
+    expect(find.text(loc.categorySaveFailedTitle), findsOneWidget);
+    expect(find.text(loc.categorySaveFailedMessage), findsOneWidget);
+    expect(loc.categorySaveFailedMessage, contains('Bitte melde diesen Fehler'));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('category actions validate, add, rename, and delete without losing entry data', (
     WidgetTester tester,
   ) async {
@@ -199,4 +282,45 @@ void main() {
     expect(afterDelete.workDuration, const Duration(minutes: 45));
     expect(tester.takeException(), isNull);
   });
+}
+
+class _FailingCategoryStorage extends MemoryStorage {
+  final _FailingCategoryTable _categories = _FailingCategoryTable();
+
+  @override
+  _FailingCategoryTable get workCategories => _categories;
+}
+
+class _FailingCategoryTable extends MemoryTable<WorkCategory> {
+  bool failWrites = false;
+
+  Future<void> _checkWrite() async {
+    // Fail asynchronously, as a real storage operation can.
+    await Future<void>.value();
+    if (failWrites) throw StateError('Injected category write failure');
+  }
+
+  @override
+  Future<void> addEntry(WorkCategory entry) async {
+    await _checkWrite();
+    await super.addEntry(entry);
+  }
+
+  @override
+  Future<void> saveEntries(List<WorkCategory> entries) async {
+    await _checkWrite();
+    await super.saveEntries(entries);
+  }
+
+  @override
+  Future<void> updateEntry(WorkCategory newEntry, WorkCategory oldEntry) async {
+    await _checkWrite();
+    await super.updateEntry(newEntry, oldEntry);
+  }
+
+  @override
+  Future<void> deleteEntry(WorkCategory entry) async {
+    await _checkWrite();
+    await super.deleteEntry(entry);
+  }
 }

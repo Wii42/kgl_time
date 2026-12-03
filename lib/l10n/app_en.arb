@@ -75,6 +75,8 @@
   "editCategory": "Edit category",
   "editCategories": "Edit categories",
   "emptyCategoryNameError": "Please enter a name.",
+  "categorySaveFailedTitle": "Couldn’t save category changes",
+  "categorySaveFailedMessage": "Some changes may not have been saved. Restart the app to reload your saved data. Please report this error to the developer using Contact in Settings.",
   "category": "Category",
   "add": "Add",
   "contact": "Contact",

@@ -237,6 +237,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get emptyCategoryNameError => 'Bitte gib einen Namen ein.';
 
   @override
+  String get categorySaveFailedTitle => 'Kategorieänderungen konnten nicht gespeichert werden';
+
+  @override
+  String get categorySaveFailedMessage =>
+      'Einige Änderungen wurden möglicherweise nicht gespeichert. Starte die App neu, um deine gespeicherten Daten erneut zu laden. Bitte melde diesen Fehler über Kontakt in den Einstellungen an den Entwickler, auch wenn nach dem Neustart alles wieder funktioniert.';
+
+  @override
   String get category => 'Kategorie';
 
   @override

@@ -1,4 +1,8 @@
+import 'dart:async';
+import 'dart:developer';
+
 import 'package:clock/clock.dart';
+import 'package:flutter/foundation.dart' show AsyncCallback;
 import 'package:kgl_time/data_model/value.dart';
 import 'package:kgl_time/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,7 +37,8 @@ class EditCategoriesWidget extends StatelessWidget {
               ReorderableListView(
                 primary: false,
                 shrinkWrap: true,
-                onReorderItem: categories.reorder,
+                onReorderItem: (int oldIndex, int newIndex) =>
+                    _saveCategoryChange(context, () => categories.reorder(oldIndex, newIndex)),
                 children: [
                   for ((int, WorkCategory) category in categories.entries.indexed)
                     ListTile(
@@ -53,7 +58,9 @@ class EditCategoriesWidget extends StatelessWidget {
                               context: context,
                               detailText: (l) =>
                                   l?.deleteCategoryConfirmationDialog(category.$2.displayName),
-                              onDelete: () => categories.remove(category.$2),
+                              onDelete: () => unawaited(
+                                _saveCategoryChange(context, () => categories.remove(category.$2)),
+                              ),
                             ),
                           ),
                         ],
@@ -89,12 +96,12 @@ class EditCategoriesWidget extends StatelessWidget {
     );
   }
 
-  void _showNewCategoryDialog(BuildContext context, {WorkCategory? existingCategory}) {
-    AppLocalizations? loc = AppLocalizations.of(context);
+  void _showNewCategoryDialog(BuildContext pageContext, {WorkCategory? existingCategory}) {
+    AppLocalizations? loc = AppLocalizations.of(pageContext);
     TextEditingController controller = TextEditingController(text: existingCategory?.displayName);
     GlobalKey<FormState> formKey = GlobalKey<FormState>();
     showDialog(
-      context: context,
+      context: pageContext,
       builder: (context) {
         return AlertDialog(
           scrollable: true,
@@ -122,9 +129,10 @@ class EditCategoriesWidget extends StatelessWidget {
               onPressed: () {
                 if (formKey.currentState!.validate()) {
                   WorkCategories categories = Provider.of<WorkCategories>(context, listen: false);
+                  final AsyncCallback save;
                   if (existingCategory != null) {
                     String oldName = existingCategory.displayName;
-                    categories.updateEntry(
+                    save = () => categories.updateEntry(
                       existingCategory,
                       existingCategory..displayName = controller.text,
                     );
@@ -151,11 +159,14 @@ class EditCategoriesWidget extends StatelessWidget {
                       workEntries.updateEntry(entry, newEntry..id = entry.id);
                     }
                   } else {
-                    categories.add(
+                    save = () => categories.add(
                       WorkCategory(controller.text, listIndex: categories.entries.length),
                     );
                   }
                   Navigator.of(context).pop();
+                  // The warning must outlive the editor dialog that was just closed.
+                  // ignore: many_lints/use_closest_build_context
+                  unawaited(_saveCategoryChange(pageContext, save));
                 }
               },
               child: Text((existingCategory == null ? loc?.add : loc?.save) ?? '<add/save>'),
@@ -164,5 +175,29 @@ class EditCategoriesWidget extends StatelessWidget {
         );
       },
     );
+  }
+
+  Future<void> _saveCategoryChange(BuildContext context, AsyncCallback save) async {
+    try {
+      await save();
+    } catch (error, stackTrace) {
+      log('Failed to save categories', error: error, stackTrace: stackTrace);
+      if (!context.mounted) return;
+      final AppLocalizations loc = AppLocalizations.of(context)!;
+      await showDialog<void>(
+        context: context,
+        builder: (BuildContext dialogContext) => AlertDialog(
+          scrollable: true,
+          title: Text(loc.categorySaveFailedTitle),
+          content: Text(loc.categorySaveFailedMessage),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(MaterialLocalizations.of(dialogContext).okButtonLabel),
+            ),
+          ],
+        ),
+      );
+    }
   }
 }

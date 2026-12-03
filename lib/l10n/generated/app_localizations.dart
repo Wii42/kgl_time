@@ -530,6 +530,18 @@ abstract class AppLocalizations {
   /// **'Please enter a name.'**
   String get emptyCategoryNameError;
 
+  /// No description provided for @categorySaveFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t save category changes'**
+  String get categorySaveFailedTitle;
+
+  /// No description provided for @categorySaveFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Some changes may not have been saved. Restart the app to reload your saved data. Please report this error to the developer using Contact in Settings, even if restarting appears to fix it.'**
+  String get categorySaveFailedMessage;
+
   /// No description provided for @category.
   ///
   /// In en, this message translates to:

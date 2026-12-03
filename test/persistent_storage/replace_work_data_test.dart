@@ -244,8 +244,7 @@ void main() {
             .map((WorkCategory category) => category.toJson())
             .toList();
 
-        categories.add(_FailingCategory(), index: 1);
-        await expectLater(table.lastSave, throwsStateError);
+        await expectLater(() => categories.add(_FailingCategory(), index: 1), throwsStateError);
 
         await storage.close();
         storage = await _openIsarStorage(directory);

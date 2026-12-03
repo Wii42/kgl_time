@@ -31,6 +31,10 @@ Category reordering and indexed insertion upsert categories with their updated `
 in one storage transaction. Keep existing IDs and do not clear the category collection first;
 these operations do not remove categories.
 
+Category edits update the UI optimistically. If a category write fails, show a warning asking the
+user to restart to reload saved data and report the error through Settings → Contact. Do not
+automatically retry writes or roll back the UI; recovery must not overwrite subsequent edits.
+
 ## Atomic replacement and temporary undo
 
 Backup import replaces entries and categories together through `replaceWorkData`. Publish the new

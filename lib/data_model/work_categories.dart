@@ -15,38 +15,37 @@ class WorkCategories extends ChangeNotifier {
 
   List<WorkCategory> get entries => List.unmodifiable(_entries);
 
-  void add(WorkCategory entry, {int? index}) {
+  Future<void> add(WorkCategory entry, {int? index}) {
     if (index != null) {
       _entries.insert(index, entry);
       _recalculateListIndices();
-      storedEntries.saveEntries(_entries);
     } else {
       entry.listIndex = _entries.length;
       _entries.add(entry);
-      storedEntries.addEntry(entry);
     }
     notifyListeners();
+    return index != null ? storedEntries.saveEntries(_entries) : storedEntries.addEntry(entry);
   }
 
-  void remove(WorkCategory entry) {
+  Future<void> remove(WorkCategory entry) {
     _entries.remove(entry);
-    storedEntries.deleteEntry(entry);
     notifyListeners();
+    return storedEntries.deleteEntry(entry);
   }
 
-  void updateEntry(WorkCategory workEntry, WorkCategory newEntry) {
+  Future<void> updateEntry(WorkCategory workEntry, WorkCategory newEntry) {
     int index = _entries.indexOf(workEntry);
     _entries[index] = newEntry;
-    storedEntries.updateEntry(newEntry, workEntry);
     notifyListeners();
+    return storedEntries.updateEntry(newEntry, workEntry);
   }
 
   /// Moves a category to its final index after removal from [oldIndex].
-  void reorder(int oldIndex, int newIndex) {
+  Future<void> reorder(int oldIndex, int newIndex) {
     _reorderEntries(oldIndex, newIndex);
     _recalculateListIndices();
-    storedEntries.saveEntries(_entries);
     notifyListeners();
+    return storedEntries.saveEntries(_entries);
   }
 
   void _reorderEntries(int oldIndex, int newIndex) {

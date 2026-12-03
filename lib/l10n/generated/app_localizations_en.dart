@@ -232,6 +232,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emptyCategoryNameError => 'Please enter a name.';
 
   @override
+  String get categorySaveFailedTitle => 'Couldn’t save category changes';
+
+  @override
+  String get categorySaveFailedMessage =>
+      'Some changes may not have been saved. Restart the app to reload your saved data. Please report this error to the developer using Contact in Settings, even if restarting appears to fix it.';
+
+  @override
   String get category => 'Category';
 
   @override
