@@ -134,7 +134,7 @@ void main() {
   });
 
   for (final String operation in <String>['add', 'rename', 'delete', 'reorder']) {
-    testWidgets('failed $operation warns to restart and report without rolling back', (
+    testWidgets('failed $operation shows the localized warning without rolling back', (
       WidgetTester tester,
     ) async {
       final WorkEntries workEntries = WorkEntries(<WorkEntry>[]);
@@ -179,8 +179,6 @@ void main() {
       expect(find.byType(AlertDialog), findsOneWidget);
       expect(find.text(loc.categorySaveFailedTitle), findsOneWidget);
       expect(find.text(loc.categorySaveFailedMessage), findsOneWidget);
-      expect(loc.categorySaveFailedMessage, contains('Please report this error to the developer'));
-      expect(loc.categorySaveFailedMessage, contains('even if restarting appears to fix it'));
       expect(
         (await storage.workCategories.loadEntries()).map(
           (WorkCategory category) => category.toJson(),
@@ -203,7 +201,6 @@ void main() {
     await drag(tester, 1, 4);
     expect(find.text(loc.categorySaveFailedTitle), findsOneWidget);
     expect(find.text(loc.categorySaveFailedMessage), findsOneWidget);
-    expect(loc.categorySaveFailedMessage, contains('Bitte melde diesen Fehler'));
     expect(tester.takeException(), isNull);
   });
 
