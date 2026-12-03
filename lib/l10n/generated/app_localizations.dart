@@ -215,13 +215,13 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeCategoriesTitle.
   ///
   /// In en, this message translates to:
-  /// **'Make categories your own'**
+  /// **'Create categories'**
   String get welcomeCategoriesTitle;
 
   /// No description provided for @welcomeCategoriesDescription.
   ///
   /// In en, this message translates to:
-  /// **'Customize them in Settings → Edit categories.'**
+  /// **'Create your categories in Settings → Edit categories.'**
   String get welcomeCategoriesDescription;
 
   /// No description provided for @welcomeBackupsTitle.
@@ -539,7 +539,7 @@ abstract class AppLocalizations {
   /// No description provided for @categorySaveFailedMessage.
   ///
   /// In en, this message translates to:
-  /// **'Some changes may not have been saved. Restart the app to reload your saved data. Please report this error to the developer using Contact in Settings, even if restarting appears to fix it.'**
+  /// **'Some changes may not have been saved. Restart the app to reload your saved data. Please report this error to the developer using Contact in Settings.'**
   String get categorySaveFailedMessage;
 
   /// No description provided for @category.
@@ -749,19 +749,19 @@ abstract class AppLocalizations {
   /// No description provided for @exportBackup.
   ///
   /// In en, this message translates to:
-  /// **'Export backup'**
+  /// **'Create and export a backup'**
   String get exportBackup;
 
   /// No description provided for @exportCsvExplanation.
   ///
   /// In en, this message translates to:
-  /// **'Exports all entries as a CSV file. The file can be opened with spreadsheet applications like Microsoft Excel or Google Sheets.'**
+  /// **'Exports all entries as a CSV table. This file can be opened in spreadsheet programs such as Excel or Google Sheets. Exported tables cannot be used to restore your data.'**
   String get exportCsvExplanation;
 
   /// No description provided for @exportJsonExplanation.
   ///
   /// In en, this message translates to:
-  /// **'Creates a JSON backup of all entries, including the trash, and categories, for restoring data or transferring it to another device. Settings and running tracker sessions are not included.'**
+  /// **'Creates a backup of all entries, including the trash, and categories, for restoring data or transferring it to another device. Settings and running tracker sessions are not included.'**
   String get exportJsonExplanation;
 
   /// No description provided for @importBackup.
@@ -773,7 +773,7 @@ abstract class AppLocalizations {
   /// No description provided for @importBackupExplanation.
   ///
   /// In en, this message translates to:
-  /// **'Import a JSON backup to restore your entries and categories. This replaces all existing entries and categories, including the trash.'**
+  /// **'Import a backup to restore your entries and categories. This replaces all existing entries and categories, including the trash.'**
   String get importBackupExplanation;
 
   /// Button label confirming replacement of existing work entries and categories with an imported backup.

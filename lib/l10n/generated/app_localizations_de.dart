@@ -69,11 +69,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Starte die Zeiterfassung auf der Startseite oder füge einen Eintrag manuell hinzu.';
 
   @override
-  String get welcomeCategoriesTitle => 'Kategorien anpassen';
+  String get welcomeCategoriesTitle => 'Kategorien erfassen';
 
   @override
   String get welcomeCategoriesDescription =>
-      'Passe die Kategorien unter Einstellungen → Kategorien bearbeiten an.';
+      'Erstelle deine Kategorien unter Einstellungen → Kategorien bearbeiten.';
 
   @override
   String get welcomeBackupsTitle => 'Arbeitsdaten sichern';
@@ -241,7 +241,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get categorySaveFailedMessage =>
-      'Einige Änderungen wurden möglicherweise nicht gespeichert. Starte die App neu, um deine gespeicherten Daten erneut zu laden. Bitte melde diesen Fehler über Kontakt in den Einstellungen an den Entwickler, auch wenn nach dem Neustart alles wieder funktioniert.';
+      'Einige Änderungen wurden möglicherweise nicht gespeichert. Starte die App neu, um deine gespeicherten Daten erneut zu laden. Bitte melde diesen Fehler über Kontakt in den Einstellungen an den Entwickler.';
 
   @override
   String get category => 'Kategorie';
@@ -354,22 +354,22 @@ class AppLocalizationsDe extends AppLocalizations {
   String get exportTable => 'Einträge als Tabelle exportieren';
 
   @override
-  String get exportBackup => 'Backup exportieren';
+  String get exportBackup => 'Backup erstellen und exportieren';
 
   @override
   String get exportCsvExplanation =>
-      'Exportiert alle Einträge als CSV-Tabelle. Diese Datei kann in Tabellenkalkulationsprogrammen wie Excel oder Google Sheets geöffnet werden.';
+      'Exportiert alle Einträge als CSV-Tabelle. Diese Datei kann in Tabellenkalkulationsprogrammen wie Excel oder Google Sheets geöffnet werden. Exportierte Tabellen können nicht zur Wiederherstellung deiner Daten verwendet werden.';
 
   @override
   String get exportJsonExplanation =>
-      'Erstellt ein JSON-Backup aller Einträge einschließlich Papierkorb und Kategorien, um Daten wiederherzustellen oder auf ein anderes Gerät zu übertragen. Einstellungen und eine laufende Zeiterfassung sind nicht enthalten.';
+      'Erstellt ein Backup aller Einträge einschließlich Papierkorb und Kategorien, um Daten wiederherzustellen oder auf ein anderes Gerät zu übertragen. Einstellungen und eine laufende Zeiterfassung sind nicht enthalten.';
 
   @override
   String get importBackup => 'Backup importieren';
 
   @override
   String get importBackupExplanation =>
-      'Importiere ein JSON-Backup, um deine Einträge und Kategorien wiederherzustellen. Dabei werden alle vorhandenen Einträge und Kategorien einschließlich Papierkorb ersetzt.';
+      'Importiere ein Backup, um deine Einträge und Kategorien wiederherzustellen. Dabei werden alle vorhandenen Einträge und Kategorien einschließlich Papierkorb ersetzt.';
 
   @override
   String get replaceData => 'Daten ersetzen';
@@ -475,11 +475,11 @@ class AppLocalizationsDeCh extends AppLocalizationsDe {
 
   @override
   String get exportJsonExplanation =>
-      'Erstellt ein JSON-Backup aller Einträge einschliesslich Papierkorb und Kategorien, um Daten wiederherzustellen oder auf ein anderes Gerät zu übertragen. Einstellungen und eine laufende Zeiterfassung sind nicht enthalten.';
+      'Erstellt ein Backup aller Einträge einschliesslich Papierkorb und Kategorien, um Daten wiederherzustellen oder auf ein anderes Gerät zu übertragen. Einstellungen und eine laufende Zeiterfassung sind nicht enthalten.';
 
   @override
   String get importBackupExplanation =>
-      'Importiere ein JSON-Backup, um deine Einträge und Kategorien wiederherzustellen. Dabei werden alle vorhandenen Einträge und Kategorien einschliesslich Papierkorb ersetzt.';
+      'Importiere ein Backup, um deine Einträge und Kategorien wiederherzustellen. Dabei werden alle vorhandenen Einträge und Kategorien einschliesslich Papierkorb ersetzt.';
 
   @override
   String get importReplaceConfirmationDialog =>

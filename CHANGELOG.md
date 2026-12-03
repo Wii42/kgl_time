@@ -10,7 +10,9 @@
 ### Changed
 
 - Use consistent English and German wording in the app and CSV exports, with regional spelling for
-  Switzerland and Austria and consistent button capitalization in the About dialog.
+  Switzerland and Austria and consistent button capitalization in the About dialog. Simplify backup
+  wording, clarify that exported tables cannot be imported, and introduce category creation in the
+  welcome guide.
 
 ### Fixed
 

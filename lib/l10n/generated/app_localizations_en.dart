@@ -68,10 +68,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomeTrackTimeDescription => 'Start a timer on Home or add an entry manually.';
 
   @override
-  String get welcomeCategoriesTitle => 'Make categories your own';
+  String get welcomeCategoriesTitle => 'Create categories';
 
   @override
-  String get welcomeCategoriesDescription => 'Customize them in Settings → Edit categories.';
+  String get welcomeCategoriesDescription =>
+      'Create your categories in Settings → Edit categories.';
 
   @override
   String get welcomeBackupsTitle => 'Back up your work';
@@ -236,7 +237,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categorySaveFailedMessage =>
-      'Some changes may not have been saved. Restart the app to reload your saved data. Please report this error to the developer using Contact in Settings, even if restarting appears to fix it.';
+      'Some changes may not have been saved. Restart the app to reload your saved data. Please report this error to the developer using Contact in Settings.';
 
   @override
   String get category => 'Category';
@@ -346,22 +347,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportTable => 'Export entries as a table';
 
   @override
-  String get exportBackup => 'Export backup';
+  String get exportBackup => 'Create and export a backup';
 
   @override
   String get exportCsvExplanation =>
-      'Exports all entries as a CSV file. The file can be opened with spreadsheet applications like Microsoft Excel or Google Sheets.';
+      'Exports all entries as a CSV table. This file can be opened in spreadsheet programs such as Excel or Google Sheets. Exported tables cannot be used to restore your data.';
 
   @override
   String get exportJsonExplanation =>
-      'Creates a JSON backup of all entries, including the trash, and categories, for restoring data or transferring it to another device. Settings and running tracker sessions are not included.';
+      'Creates a backup of all entries, including the trash, and categories, for restoring data or transferring it to another device. Settings and running tracker sessions are not included.';
 
   @override
   String get importBackup => 'Import backup';
 
   @override
   String get importBackupExplanation =>
-      'Import a JSON backup to restore your entries and categories. This replaces all existing entries and categories, including the trash.';
+      'Import a backup to restore your entries and categories. This replaces all existing entries and categories, including the trash.';
 
   @override
   String get replaceData => 'Replace data';

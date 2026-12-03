@@ -198,7 +198,7 @@ void main() {
 
   Future<Map<String, dynamic>> saveBackup(WidgetTester tester) async {
     final Finder card = find.ancestor(
-      of: find.text('Export backup'),
+      of: find.text('Create and export a backup'),
       matching: find.byType(ExportEntriesCard),
     );
     final Finder button = find.descendant(
